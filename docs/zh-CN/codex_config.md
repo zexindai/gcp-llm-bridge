@@ -1,5 +1,7 @@
 # Codex / Codex CLI 直接接入
 
+[English](../en/codex_config.md) | 简体中文
+
 Codex 客户端和 Codex CLI 可以通过 Responses API 直接连接 Bridge，无需 CC Switch。开始前，先按 [部署说明](operations.md) 启动包含 `/v1/responses` 入口的 Bridge。
 
 ## 准备配置文件
@@ -13,8 +15,8 @@ Codex 客户端和 Codex CLI 可以通过 Responses API 直接连接 Bridge，�
 
 将仓库中的两个文件放入配置目录：
 
-- [config.toml.example](../config/codex/config.toml.example)：改名为 `config.toml`。
-- [models.json](../config/codex/models.json)：保留文件名，与 `config.toml` 放在同一目录。
+- [config.toml.example](../../config/codex/config.toml.example)：改名为 `config.toml`。
+- [models.json](../../config/codex/models.json)：保留文件名，与 `config.toml` 放在同一目录。
 
 如果已有 `config.toml`，先备份，再合并下面的配置。顶层配置放在第一个 `[表名]` 之前；已有同名配置项或表时修改原项，避免重复。保留原有的插件、MCP、桌面客户端等设置。
 

@@ -1,5 +1,7 @@
 # 部署与运维
 
+[English](../en/operations.md) | 简体中文
+
 ## Docker
 
 ```bash
@@ -60,7 +62,7 @@ docker compose -f compose.build.yaml up -d --force-recreate
 
 `config/nginx/` 目录提供 Nginx 配置模板：
 
-- [gcp-llm-bridge.conf.example](../config/nginx/gcp-llm-bridge.conf.example)：使用占位域名、证书路径和上游 IP 的可复用模板。
+- [gcp-llm-bridge.conf.example](../../config/nginx/gcp-llm-bridge.conf.example)：使用占位域名、证书路径和上游 IP 的可复用模板。
 
 首次部署时，在项目根目录执行 `cp config/nginx/gcp-llm-bridge.conf.example gcp-llm-bridge.conf`，把 `api.example.com`、证书路径和上游 IP 替换为自己的参数；如果已有该文件，直接核对并编辑现有配置。
 

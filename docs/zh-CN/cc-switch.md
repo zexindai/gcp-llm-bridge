@@ -1,5 +1,7 @@
 # CC Switch 接入
 
+[English](../en/cc-switch.md) | 简体中文
+
 下面说明通过 CC Switch 将 Codex 请求发送给 Bridge 的两种配置方式。Chat Completions 方式需要通过路由或聚合模式使用；Responses 原生方式可使用直连、路由或聚合模式。
 
 Bridge 提供 Chat Completions 和 Responses 两种入口。

@@ -1,5 +1,7 @@
 # 配置说明
 
+[English](../en/configuration.md) | 简体中文
+
 在项目根目录创建并编辑 `.env`。Docker Compose 以 raw 格式将配置注入容器。
 
 下文命令使用默认的镜像拉取配置；使用 `compose.build.yaml` 本地构建时，在 `docker compose` 后加上 `-f compose.build.yaml`。
@@ -250,7 +252,7 @@ python3 -B script/query_usage_cost.py --json
 
 每行展示 Key、模型、输入／缓存命中／输出 token、三项费用及合计，并提供每把 Key 和全部 Key 的费用汇总。默认包括当前白名单中的零用量模型及历史模型；`--nonzero` 只隐藏零 token 行，不改变汇总。`--key` 接受显示名称或环境变量名。JSON 金额为精确十进制字符串，便于其他程序读取。`--hour` 使用数据库时区，可附加 UTC 偏移；历史不完整时，费用也仅覆盖启用小时统计后的已记录部分。
 
-费用公式为 `(输入 × 输入单价 + 缓存命中 × 缓存单价 + 输出 × 输出单价) / 1,000,000`。内置价格文件为 [gcp-global-standard.json](../config/pricing/gcp-global-standard.json)，按 2026-11-24 核对的 GCP Global Standard 美元价格估算，覆盖 Neon、Hydrogen、Carbon、Argon、DeepSeek v4.1 Flash 和 GLM 5.2；Google 模型和合作模型的来源链接均保存在文件中。按数据库统计日匹配价格区间，再汇总，包含 Carbon／Argon 已公布的 2026-12-01 调价。促销价按公开优惠计算，实际返还资格以账户账单为准。
+费用公式为 `(输入 × 输入单价 + 缓存命中 × 缓存单价 + 输出 × 输出单价) / 1,000,000`。内置价格文件为 [gcp-global-standard.json](../../config/pricing/gcp-global-standard.json)，按 2026-11-24 核对的 GCP Global Standard 美元价格估算，覆盖 Neon、Hydrogen、Carbon、Argon、DeepSeek v4.1 Flash 和 GLM 5.2；Google 模型和合作模型的来源链接均保存在文件中。按数据库统计日匹配价格区间，再汇总，包含 Carbon／Argon 已公布的 2026-12-01 调价。促销价按公开优惠计算，实际返还资格以账户账单为准。
 
 可通过 `--prices /path/to/prices.json` 替换价格表；价格不会自动联网更新。文件中的 `from` 为生效日（含），`until` 为失效日（不含），各模型价格区间不得重叠。单价字段 `input`、`cache_hit`、`output` 使用每百万 token 的美元价格。未知模型或日期缺少单价时显示“未定价”，JSON 的 `estimated_cost_usd` 为 `null`，同时保留 `known_cost_usd` 已知部分，不把未知费用按零元处理。未报告 token 的请求会另外提示；估算不含税费、额外搜索／工具费用、缓存写入／存储及账户专属抵扣，不等同于最终账单。
 
@@ -296,7 +298,7 @@ Bridge 自动生成 Google HTTPS 地址。Vertex 聊天使用 `aiplatform.google
 
 ## 模型目录
 
-[docs/models.txt](models.txt) 和 `.env.example` 提供模型目录示例。实际展示列表由 `.env` 中的 `AVAILABLE_MODELS` 决定，多个模型 ID 用逗号分隔，例如：
+[docs/models.txt](../models.txt) 和 `.env.example` 提供模型目录示例。实际展示列表由 `.env` 中的 `AVAILABLE_MODELS` 决定，多个模型 ID 用逗号分隔，例如：
 
 ```dotenv
 AVAILABLE_MODELS=google/gemini-4-argon,google/gemini-3.8-flash
@@ -309,7 +311,7 @@ AVAILABLE_MODELS=google/gemini-4-argon,google/gemini-3.8-flash
 - 不实时查询 Google 权限。
 - 目录本身不限制正文使用其他模型 ID；按 Key 配置的 `_MODELS` 白名单会在请求入口强制检查。
 
-`GET /v1/codex/models` 是额外的 Codex 能力目录接口，返回模型 JSON 中的定义与 `AVAILABLE_MODELS` 的交集。项目提供 Argon、Hydrogen、Carbon、DeepSeek v4.1 Flash、GLM 5.2、Gemini 4 Neon 的定义。它与 `/v1/models` 的格式和用途不同，客户端配置参考 [config.toml.example](../config/codex/config.toml.example)。
+`GET /v1/codex/models` 是额外的 Codex 能力目录接口，返回模型 JSON 中的定义与 `AVAILABLE_MODELS` 的交集。项目提供 Argon、Hydrogen、Carbon、DeepSeek v4.1 Flash、GLM 5.2、Gemini 4 Neon 的定义。它与 `/v1/models` 的格式和用途不同，客户端配置参考 [config.toml.example](../../config/codex/config.toml.example)。
 
 Compose 从 `.env` 的 `CODEX_MODELS_FILE` 读取模型目录文件路径，并只读挂载到容器的 `/app/config/codex/models.json`：
 
