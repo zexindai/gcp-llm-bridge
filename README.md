@@ -54,8 +54,8 @@ Windows 用户建议使用 Docker Desktop，启用 WSL 2 引擎并使用 Linux �
 - 可用 `BRIDGE_API_KEY_1_MODELS` 等配置每把 Key 的模型白名单；越权请求返回 403，模型目录也按权限过滤，见 [按 Key 限制模型](docs/configuration.md#按-key-限制模型)。
 - 每把 Key 可通过 `/v1/usage` 查询自己的用量；统计默认保存在 Docker 持久卷中（也可通过 `USAGE_DATA_DIR` 绑定挂载到宿主机目录），服务器可汇总查看所有 Key，见 [用量统计](docs/configuration.md#用量统计)。
 - 宿主机运行 `python3 -B script/query_usage_cost.py`，可按 Key、模型查询三项 token 及对应估算费用，支持日期、月份、小时（`--hour 2026-11-24T16`）筛选和 JSON 导出。
-- 默认使用上游 1。可[按 Bridge Key 分配 Google 上游](docs/configuration.md#按-bridge-key-分配-google-上游)，为不同客户端指定项目和 Google Key。Google Key 仅供服务端使用，须与所有 Bridge Key 不同。
-- 向量接口支持按 Key 将 Gemini Embedding 001 和 2 分配给 AI Studio，保留 Vertex 的两款 Text Embedding 模型。模型 ID 和调用示例见 [向量接口](docs/configuration.md#向量接口)。
+- 默认使用上游 1。可[按 Bridge Key 分配 Google 上游](docs/configuration.md#按-bridge-key-分配-google-上游)，为不同客户端指定 Vertex 项目或 AI Studio Key；Google Key 仅供服务端使用，须与所有 Bridge Key 不同。
+- 支持使用 AI Studio Key（`GOOGLE_API_TYPE_<编号>=ai-studio`，无需项目 ID）：可作为 [Vertex 对话与独立搜索的备用上游](docs/configuration.md#为-vertex-对话配置-ai-studio-备用上游)（`_FALLBACK_UPSTREAM`，主上游输出前返回 401/403/429 时对 `gemini-4-hydrogen` / `neon` / `carbon` 及独立搜索重试一次），或作为[向量客户端的主/备上游](docs/configuration.md#为向量客户端指定-ai-studio-上游)（仅开放 `google/gemini-embedding-001` 与 `google/gemini-embedding-2`，不作为对话主上游；Vertex 保留两款 Text Embedding 模型，见[向量接口](docs/configuration.md#向量接口)）。
 - Responses 入口支持文本、图片、函数工具、`apply_patch`、推理文本及流式事件，采用完整历史回传的无状态方式；`/v1/responses`（含流式）与 `/v1/alpha/search` 单次响应的 `usage.output_tokens` 按 OpenAI Responses 口径合并了单列上报的思考 token，并与 `/v1/usage` 汇总统计一致；Codex 和 Codex CLI 的配置见 [直接接入指南](docs/codex_config.md)。
 
 ## 模型目录
