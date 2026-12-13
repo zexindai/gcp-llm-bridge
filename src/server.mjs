@@ -1,11 +1,15 @@
 import { loadConfig } from './config.mjs';
 import { createBridgeServer } from './relay.mjs';
+import { UsageStore } from './usage.mjs';
 
 let config;
 try { config = loadConfig(); }
 catch (err) { console.error(`Configuration error: ${err.message}`); process.exit(1); }
 let diagnosticUntil = 0;
-const server = createBridgeServer(config, { reasoningDiagnosticsEnabled: () => Date.now() < diagnosticUntil });
+let usageStore;
+try { usageStore = new UsageStore(config.usageDb, { timezone: config.usageTimezone }); }
+catch { console.error('Unable to initialize usage database. Check USAGE_DB, USAGE_TIMEZONE and storage permissions.'); process.exit(1); }
+const server = createBridgeServer(config, { usageStore, reasoningDiagnosticsEnabled: () => Date.now() < diagnosticUntil });
 // Runtime-only toggle: off by default, expires after 10 minutes, reset on restart.
 process.on('SIGUSR2', () => {
   const enabled = Date.now() >= diagnosticUntil;
@@ -18,7 +22,7 @@ server.listen(config.port, '0.0.0.0', () => {
 });
 for (const signal of ['SIGINT', 'SIGTERM']) {
   process.once(signal, () => {
-    server.close(() => process.exit(0));
+    server.close(() => { usageStore.close(); process.exit(0); });
     setTimeout(() => { server.closeAllConnections(); process.exit(0); }, 15_000).unref();
   });
 }

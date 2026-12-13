@@ -1,0 +1,39 @@
+{
+  "currency": "USD",
+  "unit_tokens": 1000000,
+  "location": "global",
+  "tier": "standard",
+  "verified_at": "2026-11-24",
+  "sources": [
+    "https://cloud.google.com/model-garden/pricing?hl=en",
+    "https://cloud.google.com/model-garden/partner-models/pricing?hl=en"
+  ],
+  "notes": [
+    "Published Global standard pay-as-you-go token rates; not Priority or Batch.",
+    "Prices are a manually verified snapshot, not automatically refreshed.",
+    "Carbon and Argon prices before December 2026 include the advertised promotional credit.",
+    "Excludes taxes, account-specific discounts, separate tool/search charges, cache writes/storage, and unreported usage."
+  ],
+  "models": {
+    "google/gemini-4-neon": [
+      {"from": "2026-11-24", "input": "3", "cache_hit": "0.15", "output": "15"}
+    ],
+    "google/gemini-4-hydrogen": [
+      {"from": "2026-11-24", "input": "1.5", "cache_hit": "0.075", "output": "7.5"}
+    ],
+    "google/gemini-4-carbon": [
+      {"from": "2026-11-24", "until": "2026-12-01", "input": "2", "cache_hit": "0.1", "output": "10"},
+      {"from": "2026-12-01", "input": "4", "cache_hit": "0.2", "output": "20"}
+    ],
+    "google/gemini-4-argon": [
+      {"from": "2026-11-24", "until": "2026-12-01", "input": "2", "cache_hit": "0.1", "output": "10"},
+      {"from": "2026-12-01", "input": "4", "cache_hit": "0.2", "output": "20"}
+    ],
+    "deepseek-ai/deepseek-v4.1-flash-1017-maas": [
+      {"from": "2026-11-24", "input": "0.3", "cache_hit": "0.03", "output": "1.2"}
+    ],
+    "zai-org/glm-5.2-maas": [
+      {"from": "2026-11-24", "input": "1.4", "cache_hit": "0.14", "output": "4.4"}
+    ]
+  }
+}

@@ -11,7 +11,7 @@ Codex → CC Switch（聚合转发）→ Bridge /v1/responses（协议转换、�
 
 当前使用的 CC Switch Codex Chat Completions 路由默认通过 `Authorization: Bearer <API Key>` 发送密钥，但本项目使用的 Google 静态 Key 需要放在 `x-goog-api-key` 中。CC Switch 将这些认证头列为受保护字段，自定义配置无法覆盖，因此需要 Bridge 完成认证头适配。
 
-Bridge 校验客户端的 `BRIDGE_API_KEY`，移除客户端认证，使用服务端的 `GOOGLE_API_KEY` 设置 `x-goog-api-key`，再向 Agent Platform 转发请求。`/v1/chat/completions` 按原始字节转发正文；`/v1/responses` 在 Bridge 内转换请求、响应和 SSE 事件。使用 CC Switch 的 Chat Completions 路由时，仍由 CC Switch 转换协议。
+Bridge 校验客户端的 `BRIDGE_API_KEY`，移除客户端认证，使用该客户端上游的 `GOOGLE_API_KEY_<编号>` 设置 `x-goog-api-key`，再向 Google 转发请求。`/v1/chat/completions` 按原始字节转发正文，`/v1/responses` 在 Bridge 内转换请求、响应和 SSE 事件。使用 CC Switch 的 Chat Completions 路由时，仍由 CC Switch 转换协议。
 
 ## 快速开始
 
@@ -19,7 +19,7 @@ Bridge 校验客户端的 `BRIDGE_API_KEY`，移除客户端认证，使用服�
 
 Windows 用户建议使用 Docker Desktop，启用 WSL 2 引擎并使用 Linux 容器模式。
 
-1. 复制 `.env.example` 为 `.env`，将文件权限设为 `600`。填写 `GOOGLE_API_KEY` 和独立的 `BRIDGE_API_KEY`，将 `UPSTREAM_URL` 中的 `YOUR_PROJECT_ID` 替换为自己的项目 ID。默认仅发布在回环地址，局域网访问需将 `BIND_IP` 调整为宿主机的局域网 IP。
+1. 复制 `.env.example` 为 `.env`，将文件权限设为 `600`。按默认 Vertex 示例填写 `GOOGLE_PROJECT_ID_1`、`GOOGLE_API_KEY_1` 和独立的 `BRIDGE_API_KEY`。Bridge 自动生成上游地址。默认仅发布在回环地址，局域网访问需将 `BIND_IP` 调整为宿主机的局域网 IP。
 2. 拉取镜像并启动：
 
    ```bash
@@ -43,23 +43,30 @@ Windows 用户建议使用 Docker Desktop，启用 WSL 2 引擎并使用 Linux �
 | --- | --- | --- |
 | `GET /healthz` | 无 | 本地健康检查 |
 | `GET /v1/models` | Bridge Bearer Key | 返回配置的模型目录 |
-| `GET /v1/codex/models` | Bridge Bearer Key | 返回三款 Gemini 4 的 Codex 能力目录，供 model_catalog_url 使用 |
+| `GET /v1/usage` | Bridge Bearer Key | 返回当前 Key 的请求、token 和每日／模型／入口用量统计 |
+| `GET /v1/codex/models` | Bridge Bearer Key | 返回配置的 Codex 能力目录（当前包含 6 款模型，按 Key 权限过滤），供 model_catalog_url 使用 |
 | `POST /v1/chat/completions` | Bridge Bearer Key | 向固定 Google 上游转发 |
 | `POST /v1/responses` | Bridge Bearer Key | 转换为 Chat Completions 请求，返回 Responses JSON 或 SSE |
 | `POST /v1/alpha/search` | Bridge Bearer Key | Codex 独立搜索，使用 GCP Google Search，返回摘要和来源 |
+| `POST /v1/embeddings` | Bridge Bearer Key | OpenAI 格式文本向量，支持批量、维度设置和 Base64；兼容 `/v1/embedding` |
 
-- 客户端填写 `BRIDGE_API_KEY`，须与服务端一致，至少 24 个字符。
-- `GOOGLE_API_KEY` 仅供服务端访问 Google，须与 Bridge Key 不同。
-- Responses 入口支持文本、图片、函数工具、`apply_patch`、推理文本及流式事件，采用完整历史回传的无状态方式；Codex 和 Codex CLI 的配置见 [直接接入指南](docs/codex_config.md)。
+- 客户端填写服务端配置的一把 Bridge Key，至少 24 个字符。支持原来的 `BRIDGE_API_KEY`，也支持每行一把的 `BRIDGE_API_KEY_1`、`BRIDGE_API_KEY_2` 等编号配置，见 [多 Key 配置](docs/configuration.md#每行一把客户端-key)。
+- 可用 `BRIDGE_API_KEY_1_MODELS` 等配置每把 Key 的模型白名单；越权请求返回 403，模型目录也按权限过滤，见 [按 Key 限制模型](docs/configuration.md#按-key-限制模型)。
+- 每把 Key 可通过 `/v1/usage` 查询自己的用量；统计默认保存在 Docker 持久卷中（也可通过 `USAGE_DATA_DIR` 绑定挂载到宿主机目录），服务器可汇总查看所有 Key，见 [用量统计](docs/configuration.md#用量统计)。
+- 宿主机运行 `python3 -B script/query_usage_cost.py`，可按 Key、模型查询三项 token 及对应估算费用，支持日期、月份、小时（`--hour 2026-11-24T16`）筛选和 JSON 导出。
+- 默认使用上游 1。可[按 Bridge Key 分配 Google 上游](docs/configuration.md#按-bridge-key-分配-google-上游)，为不同客户端指定项目和 Google Key。Google Key 仅供服务端使用，须与所有 Bridge Key 不同。
+- 向量接口支持按 Key 将 Gemini Embedding 001 和 2 分配给 AI Studio，保留 Vertex 的两款 Text Embedding 模型。模型 ID 和调用示例见 [向量接口](docs/configuration.md#向量接口)。
+- Responses 入口支持文本、图片、函数工具、`apply_patch`、推理文本及流式事件，采用完整历史回传的无状态方式；`/v1/responses`（含流式）与 `/v1/alpha/search` 单次响应的 `usage.output_tokens` 按 OpenAI Responses 口径合并了单列上报的思考 token，并与 `/v1/usage` 汇总统计一致；Codex 和 Codex CLI 的配置见 [直接接入指南](docs/codex_config.md)。
 
 ## 模型目录
 
-当前示例目录包含以下 19 个模型，实际可用性取决于 Google 项目权限和上游支持：
+当前示例目录包含以下 20 个模型，实际可用性取决于 Google 项目权限和上游支持：
 
 ```text
 google/gemini-4-argon
 google/gemini-4-hydrogen
 google/gemini-4-carbon
+google/gemini-4-neon
 google/gemini-3.8-flash
 google/gemini-3.7-flash
 google/gemini-3.6-flash
@@ -72,7 +79,7 @@ google/gemini-3-flash-preview
 google/gemini-2.5-flash
 xai/grok-4.20-reasoning
 xai/grok-4.20-non-reasoning
-deepseek-ai/deepseek-v4.1-flash-maas
+deepseek-ai/deepseek-v4.1-flash-1017-maas
 zai-org/glm-5.2-maas
 openai/gpt-oss-120b-maas
 google/gemma-4-26b-a4b-it-maas

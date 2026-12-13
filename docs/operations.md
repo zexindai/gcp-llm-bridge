@@ -89,6 +89,10 @@ sudo systemctl reload nginx
 
 普通日志记录请求 ID、已知路由、配置内的模型名（Responses/Search）、状态、总耗时、固定故障代码及受限的错误字段路径，不记录正文或认证信息。中断日志在取消处理后结算，保留原有故障原因。
 
+配置 `SEARCH_MODEL` 后，独立搜索日志的 `model` 保留客户端请求模型，`search_model` 记录实际执行搜索的模型。
+
+已认证请求还记录 `key_name` 和 `key_label`，用于归属请求；不记录密钥值。用量累计写入 `/app/data/usage.sqlite`，默认由 Compose 的 `bridge-usage` 卷持久化，也可通过 `USAGE_DATA_DIR` 绑定挂载到宿主机目录。运行期写入失败会输出 `usage_write_failed`，应检查磁盘容量及卷权限；启动时数据库不可用会直接启动失败，避免误以为统计正常。
+
 `timings_ms` 中各值是从 Bridge 收到请求头开始计算的累计毫秒数，不是各阶段独立耗时；尚未发生的阶段不输出：
 
 | 字段 | 记录时刻 |
@@ -105,7 +109,7 @@ sudo systemctl reload nginx
 
 诊断模式额外按阶段输出关联同一请求 ID 的 `stage_timing` 事件，可在请求尚未结束时观察进度；默认关闭，向服务进程发送 `SIGUSR2` 临时切换，10 分钟后自动关闭。诊断同样不记录正文和密钥。
 
-`/v1/chat/completions` 的请求与响应正文通过流式管道转发，支持背压和 gzip 字节/编码头配对。`/v1/responses` 解析 JSON、转换协议和 SSE 事件，只接受未压缩请求，Codex 配置见 [直接接入指南](codex_config.md)。两种入口均处理背压，不跟随重定向，不自动重试 POST，客户端断开时取消上游。
+`/v1/chat/completions` 在启用白名单或备用上游时先读取并解析请求，向主上游发送原始字节，响应支持流式转发和背压。`/v1/responses` 解析 JSON、转换协议和 SSE 事件，只接受未压缩请求，Codex 配置见 [直接接入指南](codex_config.md)。两个入口都不跟随重定向，客户端断开时取消上游。仅在满足[备用上游条件](configuration.md#为-vertex-对话配置-ai-studio-备用上游)时重试一次，已经开始输出的请求不会重发。
 
 上游错误状态与 `Retry-After` 保留。连接/空闲超时在响应头前返回 504，其他网络故障返回 502。Responses 流开始后的异常以 `response.failed` 事件终止。
 

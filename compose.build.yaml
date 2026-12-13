@@ -3,11 +3,20 @@ services:
   gcp-llm-bridge:
     build: .
     image: gcp-llm-bridge:local
+    container_name: gcp-llm-bridge
     env_file:
       - path: .env
         format: raw
     ports:
       - "${BIND_IP:-127.0.0.1}:${PORT:-4000}:${PORT:-4000}"
+    volumes:
+      - "${USAGE_DATA_DIR:-bridge-usage}:/app/data"
+      - type: bind
+        source: "${CODEX_MODELS_FILE:-./config/codex/models.json}"
+        target: /app/config/codex/models.json
+        read_only: true
+        bind:
+          create_host_path: false
     restart: unless-stopped
     init: true
     read_only: true
@@ -20,3 +29,6 @@ services:
       options:
         max-size: "10m"
         max-file: "3"
+
+volumes:
+  bridge-usage:

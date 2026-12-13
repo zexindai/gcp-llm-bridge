@@ -3,7 +3,10 @@
 .env-*
 !.env.example
 node_modules/
+__pycache__/
+*.pyc
 coverage/
+data/
 reports/
 *.log
 *-handoff.zip

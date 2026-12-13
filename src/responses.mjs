@@ -236,13 +236,25 @@ export function toChatRequest(body, providerKey) {
   return { chat, customTools, toolNames };
 }
 
+const tokenCount = value => Number.isSafeInteger(value) && value >= 0 ? value : 0;
+
 function usage(value) {
   if (!object(value)) return null;
-  const input = value.prompt_tokens ?? 0;
-  const output = value.completion_tokens ?? 0;
-  return { input_tokens: input, input_tokens_details: { cached_tokens: value.prompt_tokens_details?.cached_tokens ?? value.prompt_cache_hit_tokens ?? 0 },
-    output_tokens: output, output_tokens_details: { reasoning_tokens: value.completion_tokens_details?.reasoning_tokens ?? 0 },
-    total_tokens: value.total_tokens ?? input + output };
+  const input = tokenCount(value.prompt_tokens);
+  const output = tokenCount(value.completion_tokens);
+  const cached = tokenCount(value.prompt_tokens_details?.cached_tokens ?? value.prompt_cache_hit_tokens);
+  const reasoning = tokenCount(value.completion_tokens_details?.reasoning_tokens);
+  const total = Number.isSafeInteger(value.total_tokens) && value.total_tokens >= 0 ? value.total_tokens : input + output;
+  // Vertex Gemini/Grok may report reasoning outside completion_tokens; other
+  // providers include it. Add only reported reasoning not already in output.
+  const outputWithReasoning = output + Math.min(reasoning, Math.max(total - input - output, 0));
+  return {
+    input_tokens: input,
+    input_tokens_details: { cached_tokens: cached },
+    output_tokens: outputWithReasoning,
+    output_tokens_details: { reasoning_tokens: reasoning },
+    total_tokens: total,
+  };
 }
 
 export function responseEnvelope(body) {

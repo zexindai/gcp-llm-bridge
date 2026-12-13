@@ -66,13 +66,16 @@ model_catalog_json = 'C:\Users\YOUR_USER\.codex\models.json'
 
 ## 选择模型
 
-示例 `models.json` 包含三款模型，配置的上下文窗口均为 262144 tokens（256K）：
+示例 `models.json` 包含六款模型，配置的上下文窗口均为 262144 tokens（256K）：
 
 | 显示名称 | 模型 ID |
 | --- | --- |
 | Gemini 4 Argon | `google/gemini-4-argon` |
 | Gemini 4 Hydrogen | `google/gemini-4-hydrogen` |
 | Gemini 4 Carbon | `google/gemini-4-carbon` |
+| DeepSeek v4.1 Flash | `deepseek-ai/deepseek-v4.1-flash-1017-maas` |
+| GLM 5.2 | `zai-org/glm-5.2-maas` |
+| Gemini 4 Neon | `google/gemini-4-neon` |
 
 可修改 `model` 设置默认模型，或在重启后的模型菜单、CLI 的 `/model` 中选择。实际模型权限和能力取决于 Google 上游。
 
@@ -81,6 +84,8 @@ model_catalog_json = 'C:\Users\YOUR_USER\.codex\models.json'
 ## 联网搜索与上下文压缩
 
 上面的配置已启用实时联网搜索。Codex 通过 Bridge 的 `/v1/alpha/search` 调用 GCP Google Search，支持关键词搜索和来源引用；不支持打开网页、点击链接、页面内查找、截图，以及精确域名、时效或位置筛选。
+
+使用 DeepSeek 等对话模型时，可在 Bridge 服务端 `.env` 中设置 `SEARCH_MODEL=google/gemini-4-hydrogen`，由 Hydrogen 执行独立搜索，再由 Codex 将带来源的结果交回对话模型。客户端不需要更换默认模型。对话模型和搜索模型都须在该 Key 的白名单内，详见 [独立搜索模型](configuration.md#独立搜索模型)。
 
 在 Codex 中将搜索模式从缓存搜索切换为实时搜索（Live），也可以修改配置文件：
 

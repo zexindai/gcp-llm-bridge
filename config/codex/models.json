@@ -1,15 +1,28 @@
 {
   "models": [
     {
-      "slug": "google/gemini-4-argon",
-      "display_name": "Gemini 4 Argon",
-      "description": "Gemini 4 Argon through GCP LLM Bridge.",
+      "slug": "google/gemini-4-hydrogen",
+      "display_name": "Gemini 4 Hydrogen",
+      "description": "Gemini 4 Hydrogen through GCP LLM Bridge.",
       "base_instructions": "You are Codex, a coding assistant working with the user in their workspace. Follow the user's instructions and applicable repository guidance. Inspect relevant files before changing them, keep edits focused, and preserve unrelated work. Use the available tools and verify changes with appropriate checks. Clearly explain completed work and any remaining limitations. For web search, use search_query with q only; precise filters and page open, click, find, image, finance, weather and sports operations are unavailable. Research follow-up questions with another search_query.",
       "default_reasoning_level": "low",
       "supported_reasoning_levels": [
-        { "effort": "low", "description": "Lower reasoning effort" },
-        { "effort": "medium", "description": "Medium reasoning effort" },
-        { "effort": "high", "description": "Higher reasoning effort" }
+        {
+          "effort": "low",
+          "description": "Lower reasoning effort"
+        },
+        {
+          "effort": "medium",
+          "description": "Medium reasoning effort"
+        },
+        {
+          "effort": "high",
+          "description": "Higher reasoning effort"
+        },
+        {
+          "effort": "xhigh",
+          "description": "Extra high reasoning effort; upstream compatibility must be verified"
+        }
       ],
       "shell_type": "shell_command",
       "visibility": "list",
@@ -20,12 +33,18 @@
       "support_verbosity": false,
       "default_verbosity": null,
       "apply_patch_tool_type": "freeform",
-      "truncation_policy": { "mode": "tokens", "limit": 10000 },
+      "truncation_policy": {
+        "mode": "tokens",
+        "limit": 10000
+      },
       "context_window": 262144,
       "max_context_window": 262144,
       "effective_context_window_percent": 90,
       "auto_compact_token_limit": null,
-      "input_modalities": ["text", "image"],
+      "input_modalities": [
+        "text",
+        "image"
+      ],
       "supports_image_detail_original": false,
       "supports_parallel_tool_calls": true,
       "supports_reasoning_summaries": false,
@@ -38,16 +57,24 @@
       "experimental_supported_tools": []
     },
     {
-      "slug": "google/gemini-4-hydrogen",
-      "display_name": "Gemini 4 Hydrogen",
-      "description": "Gemini 4 Hydrogen through GCP LLM Bridge.",
+      "slug": "google/gemini-4-neon",
+      "display_name": "Gemini 4 Neon",
+      "description": "Gemini 4 Neon through GCP LLM Bridge.",
       "base_instructions": "You are Codex, a coding assistant working with the user in their workspace. Follow the user's instructions and applicable repository guidance. Inspect relevant files before changing them, keep edits focused, and preserve unrelated work. Use the available tools and verify changes with appropriate checks. Clearly explain completed work and any remaining limitations. For web search, use search_query with q only; precise filters and page open, click, find, image, finance, weather and sports operations are unavailable. Research follow-up questions with another search_query.",
       "default_reasoning_level": "low",
       "supported_reasoning_levels": [
-        { "effort": "low", "description": "Lower reasoning effort" },
-        { "effort": "medium", "description": "Medium reasoning effort" },
-        { "effort": "high", "description": "Higher reasoning effort" },
-        { "effort": "xhigh", "description": "Extra high reasoning effort; upstream compatibility must be verified" }
+        {
+          "effort": "low",
+          "description": "Lower reasoning effort"
+        },
+        {
+          "effort": "medium",
+          "description": "Medium reasoning effort"
+        },
+        {
+          "effort": "high",
+          "description": "Higher reasoning effort"
+        }
       ],
       "shell_type": "shell_command",
       "visibility": "list",
@@ -58,12 +85,70 @@
       "support_verbosity": false,
       "default_verbosity": null,
       "apply_patch_tool_type": "freeform",
-      "truncation_policy": { "mode": "tokens", "limit": 10000 },
+      "truncation_policy": {
+        "mode": "tokens",
+        "limit": 10000
+      },
       "context_window": 262144,
       "max_context_window": 262144,
       "effective_context_window_percent": 90,
       "auto_compact_token_limit": null,
-      "input_modalities": ["text", "image"],
+      "input_modalities": [
+        "text",
+        "image"
+      ],
+      "supports_image_detail_original": false,
+      "supports_parallel_tool_calls": true,
+      "supports_reasoning_summaries": false,
+      "supports_reasoning_summary_parameter": false,
+      "default_reasoning_summary": "none",
+      "supports_search_tool": true,
+      "web_search_tool_type": "text",
+      "prefer_websockets": false,
+      "use_responses_lite": false,
+      "experimental_supported_tools": []
+    },
+    {
+      "slug": "google/gemini-4-argon",
+      "display_name": "Gemini 4 Argon",
+      "description": "Gemini 4 Argon through GCP LLM Bridge.",
+      "base_instructions": "You are Codex, a coding assistant working with the user in their workspace. Follow the user's instructions and applicable repository guidance. Inspect relevant files before changing them, keep edits focused, and preserve unrelated work. Use the available tools and verify changes with appropriate checks. Clearly explain completed work and any remaining limitations. For web search, use search_query with q only; precise filters and page open, click, find, image, finance, weather and sports operations are unavailable. Research follow-up questions with another search_query.",
+      "default_reasoning_level": "low",
+      "supported_reasoning_levels": [
+        {
+          "effort": "low",
+          "description": "Lower reasoning effort"
+        },
+        {
+          "effort": "medium",
+          "description": "Medium reasoning effort"
+        },
+        {
+          "effort": "high",
+          "description": "Higher reasoning effort"
+        }
+      ],
+      "shell_type": "shell_command",
+      "visibility": "list",
+      "supported_in_api": true,
+      "priority": 3,
+      "availability_nux": null,
+      "upgrade": null,
+      "support_verbosity": false,
+      "default_verbosity": null,
+      "apply_patch_tool_type": "freeform",
+      "truncation_policy": {
+        "mode": "tokens",
+        "limit": 10000
+      },
+      "context_window": 262144,
+      "max_context_window": 262144,
+      "effective_context_window_percent": 90,
+      "auto_compact_token_limit": null,
+      "input_modalities": [
+        "text",
+        "image"
+      ],
       "supports_image_detail_original": false,
       "supports_parallel_tool_calls": true,
       "supports_reasoning_summaries": false,
@@ -82,25 +167,142 @@
       "base_instructions": "You are Codex, a coding assistant working with the user in their workspace. Follow the user's instructions and applicable repository guidance. Inspect relevant files before changing them, keep edits focused, and preserve unrelated work. Use the available tools and verify changes with appropriate checks. Clearly explain completed work and any remaining limitations. For web search, use search_query with q only; precise filters and page open, click, find, image, finance, weather and sports operations are unavailable. Research follow-up questions with another search_query.",
       "default_reasoning_level": "low",
       "supported_reasoning_levels": [
-        { "effort": "low", "description": "Lower reasoning effort" },
-        { "effort": "medium", "description": "Medium reasoning effort" },
-        { "effort": "high", "description": "Higher reasoning effort" }
+        {
+          "effort": "low",
+          "description": "Lower reasoning effort"
+        },
+        {
+          "effort": "medium",
+          "description": "Medium reasoning effort"
+        },
+        {
+          "effort": "high",
+          "description": "Higher reasoning effort"
+        }
       ],
       "shell_type": "shell_command",
       "visibility": "list",
       "supported_in_api": true,
-      "priority": 3,
+      "priority": 4,
       "availability_nux": null,
       "upgrade": null,
       "support_verbosity": false,
       "default_verbosity": null,
       "apply_patch_tool_type": "freeform",
-      "truncation_policy": { "mode": "tokens", "limit": 10000 },
+      "truncation_policy": {
+        "mode": "tokens",
+        "limit": 10000
+      },
       "context_window": 262144,
       "max_context_window": 262144,
       "effective_context_window_percent": 90,
       "auto_compact_token_limit": null,
-      "input_modalities": ["text", "image"],
+      "input_modalities": [
+        "text",
+        "image"
+      ],
+      "supports_image_detail_original": false,
+      "supports_parallel_tool_calls": true,
+      "supports_reasoning_summaries": false,
+      "supports_reasoning_summary_parameter": false,
+      "default_reasoning_summary": "none",
+      "supports_search_tool": true,
+      "web_search_tool_type": "text",
+      "prefer_websockets": false,
+      "use_responses_lite": false,
+      "experimental_supported_tools": []
+    },
+    {
+      "slug": "deepseek-ai/deepseek-v4.1-flash-1017-maas",
+      "display_name": "DeepSeek v4.1 Flash",
+      "description": "DeepSeek v4.1 Flash through GCP LLM Bridge.",
+      "base_instructions": "You are Codex, a coding assistant working with the user in their workspace. Follow the user's instructions and applicable repository guidance. Inspect relevant files before changing them, keep edits focused, and preserve unrelated work. Use the available tools and verify changes with appropriate checks. Clearly explain completed work and any remaining limitations. For web search, use search_query with q only; precise filters and page open, click, find, image, finance, weather and sports operations are unavailable. Research follow-up questions with another search_query.",
+      "default_reasoning_level": "low",
+      "supported_reasoning_levels": [
+        {
+          "effort": "low",
+          "description": "Lower reasoning effort"
+        },
+        {
+          "effort": "medium",
+          "description": "Medium reasoning effort"
+        },
+        {
+          "effort": "high",
+          "description": "Higher reasoning effort"
+        }
+      ],
+      "shell_type": "shell_command",
+      "visibility": "list",
+      "supported_in_api": true,
+      "priority": 5,
+      "availability_nux": null,
+      "upgrade": null,
+      "support_verbosity": false,
+      "default_verbosity": null,
+      "apply_patch_tool_type": "freeform",
+      "truncation_policy": {
+        "mode": "tokens",
+        "limit": 10000
+      },
+      "context_window": 262144,
+      "max_context_window": 262144,
+      "effective_context_window_percent": 90,
+      "auto_compact_token_limit": null,
+      "input_modalities": [
+        "text"
+      ],
+      "supports_image_detail_original": false,
+      "supports_parallel_tool_calls": true,
+      "supports_reasoning_summaries": false,
+      "supports_reasoning_summary_parameter": false,
+      "default_reasoning_summary": "none",
+      "supports_search_tool": true,
+      "web_search_tool_type": "text",
+      "prefer_websockets": false,
+      "use_responses_lite": false,
+      "experimental_supported_tools": []
+    },
+    {
+      "slug": "zai-org/glm-5.2-maas",
+      "display_name": "GLM 5.2",
+      "description": "GLM 5.2 through GCP LLM Bridge.",
+      "base_instructions": "You are Codex, a coding assistant working with the user in their workspace. Follow the user's instructions and applicable repository guidance. Inspect relevant files before changing them, keep edits focused, and preserve unrelated work. Use the available tools and verify changes with appropriate checks. Clearly explain completed work and any remaining limitations. For web search, use search_query with q only; precise filters and page open, click, find, image, finance, weather and sports operations are unavailable. Research follow-up questions with another search_query.",
+      "default_reasoning_level": "low",
+      "supported_reasoning_levels": [
+        {
+          "effort": "low",
+          "description": "Lower reasoning effort"
+        },
+        {
+          "effort": "medium",
+          "description": "Medium reasoning effort"
+        },
+        {
+          "effort": "high",
+          "description": "Higher reasoning effort"
+        }
+      ],
+      "shell_type": "shell_command",
+      "visibility": "list",
+      "supported_in_api": true,
+      "priority": 6,
+      "availability_nux": null,
+      "upgrade": null,
+      "support_verbosity": false,
+      "default_verbosity": null,
+      "apply_patch_tool_type": "freeform",
+      "truncation_policy": {
+        "mode": "tokens",
+        "limit": 10000
+      },
+      "context_window": 262144,
+      "max_context_window": 262144,
+      "effective_context_window_percent": 90,
+      "auto_compact_token_limit": null,
+      "input_modalities": [
+        "text"
+      ],
       "supports_image_detail_original": false,
       "supports_parallel_tool_calls": true,
       "supports_reasoning_summaries": false,
