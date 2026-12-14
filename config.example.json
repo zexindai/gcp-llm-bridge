@@ -1,0 +1,130 @@
+{
+  "version": 1,
+  "upstreams": {
+    "google-ai-platform": {
+      "vendor": "google",
+      "protocol": "ai-platform",
+      "auth": {
+        "type": "api_key",
+        "secret_env": "UPSTREAM_GOOGLE_AI_PLATFORM_KEY"
+      },
+      "project_id": "your-gcp-project-id",
+      "embedding_location": "us-central1",
+      "visibility": "shared",
+      "billing": {
+        "mode": "payg",
+        "pricing": "gcp-global-standard"
+      }
+    },
+    "google-ai-studio-1": {
+      "vendor": "google",
+      "protocol": "ai-studio",
+      "auth": {
+        "type": "api_key",
+        "secret_env": "UPSTREAM_GOOGLE_AI_STUDIO_KEY_1"
+      },
+      "visibility": "shared",
+      "billing": {
+        "mode": "payg",
+        "pricing": "google-ai-studio-paid"
+      }
+    },
+    "google-ai-studio-2": {
+      "vendor": "google",
+      "protocol": "ai-studio",
+      "auth": {
+        "type": "api_key",
+        "secret_env": "UPSTREAM_GOOGLE_AI_STUDIO_KEY_2"
+      },
+      "visibility": "shared",
+      "billing": {
+        "mode": "payg",
+        "pricing": "google-ai-studio-paid"
+      }
+    },
+    "chatgpt-personal": {
+      "vendor": "openai",
+      "protocol": "siwc-responses",
+      "auth": {
+        "type": "oauth",
+        "provider": "openai-siwc",
+        "app": "chatgpt-oauth"
+      },
+      "visibility": "personal",
+      "billing": {
+        "mode": "subscription"
+      },
+      "max_concurrency": 4,
+      "max_body_bytes": 20971520,
+      "max_text_chars": 200000
+    }
+  },
+  "clients": {
+    "selfuse": {
+      "key_env": "CLIENT_KEY_SELFUSE",
+      "label": "selfuse",
+      "allow_personal": true,
+      "search_model": "google/gemini-4-hydrogen",
+      "routes": [
+        {
+          "models": [
+            "google/gemini-4-argon",
+            "google/gemini-4-hydrogen",
+            "google/gemini-4-carbon",
+            "google/gemini-4-neon",
+            "deepseek-ai/deepseek-v4.1-flash-1017-maas",
+            "zai-org/glm-5.2-maas"
+          ],
+          "upstream": "google-ai-platform",
+          "fallback": "google-ai-studio-1"
+        },
+        {
+          "models": [
+            "google/gemini-embedding-001",
+            "google/gemini-embedding-2"
+          ],
+          "upstream": "google-ai-studio-1",
+          "fallback": "google-ai-studio-2"
+        },
+        {
+          "model_prefix": "chatgpt/",
+          "strip_prefix": true,
+          "upstream": "chatgpt-personal"
+        }
+      ]
+    },
+    "literature-lab": {
+      "key_env": "CLIENT_KEY_LITERATURE_LAB",
+      "label": "literature-lab",
+      "allow_personal": true,
+      "routes": [
+        {
+          "models": [
+            "google/gemini-embedding-2"
+          ],
+          "upstream": "google-ai-studio-1",
+          "fallback": "google-ai-studio-2"
+        },
+        {
+          "model_prefix": "chatgpt/",
+          "strip_prefix": true,
+          "upstream": "chatgpt-personal"
+        }
+      ]
+    },
+    "shared-example": {
+      "key_env": "CLIENT_KEY_SHARED",
+      "label": "shared",
+      "allow_personal": false,
+      "routes": [
+        {
+          "models": [
+            "google/gemini-4-argon"
+          ],
+          "upstream": "google-ai-platform",
+          "fallback": "google-ai-studio-1"
+        }
+      ]
+    }
+  }
+}

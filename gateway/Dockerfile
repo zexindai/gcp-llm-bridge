@@ -2,9 +2,11 @@ FROM node:24.22.3-bookworm-slim
 ENV NODE_ENV=production
 LABEL org.opencontainers.image.licenses="MIT"
 WORKDIR /app
-COPY --chown=node:node package.json LICENSE ./
-COPY --chown=node:node src ./src
+COPY --chown=node:node LICENSE ./
+COPY --chown=node:node gateway/package.json ./
+COPY --chown=node:node gateway/src ./src
 COPY --chown=node:node config/codex/models.json ./config/codex/models.json
+COPY --chown=node:node config/pricing ./config/pricing
 RUN mkdir -p /app/data && chown node:node /app/data && chmod 700 /app/data
 USER node
 EXPOSE 4000

@@ -1,19 +1,84 @@
-name: gcp-llm-bridge
+name: llm-bridge
+
 services:
-  gcp-llm-bridge:
-    image: "${BRIDGE_IMAGE:-ghcr.io/zexindai/gcp-llm-bridge:latest}"
+  auth:
+    container_name: "${COMPOSE_PROJECT_NAME:-llm-bridge}-auth"
+    image: "${AUTH_IMAGE:-ghcr.io/zexindai/llm-bridge-auth:latest}"
     pull_policy: always
-    container_name: gcp-llm-bridge
+    command: ["serve"]
     env_file:
-      - path: .env
+      - path: "${AUTH_ENV_FILE:-./auth.env}"
         format: raw
+    environment:
+      CONFIG_FILE: /app/config.json
+      AUTH_APP_SOCKET: /run/llm-bridge-auth/app.sock
+      AUTH_ADMIN_SOCKET: /run/llm-bridge-auth-admin/admin.sock
+      AUTH_CREDENTIALS_DIR: /var/lib/llm-bridge-auth
+      AUTH_VISIBILITY: "${AUTH_VISIBILITY:-all}"
+    volumes:
+      - "${AUTH_CREDENTIALS_DIR:-auth-credentials}:/var/lib/llm-bridge-auth"
+      - auth-app-socket:/run/llm-bridge-auth
+      - auth-admin-socket:/run/llm-bridge-auth-admin
+      - type: bind
+        source: "${CONFIG_FILE:-./config.json}"
+        target: /app/config.json
+        read_only: true
+        bind:
+          create_host_path: false
+    healthcheck:
+      test: ["CMD", "/usr/local/bin/llm-bridge-auth", "healthcheck"]
+      interval: 5s
+      timeout: 3s
+      start_period: 2s
+      retries: 10
+    restart: unless-stopped
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    logging:
+      driver: none
+
+  gateway:
+    container_name: "${COMPOSE_PROJECT_NAME:-llm-bridge}-gateway"
+    image: "${GATEWAY_IMAGE:-ghcr.io/zexindai/llm-bridge-gateway:latest}"
+    pull_policy: always
+    depends_on:
+      auth:
+        condition: service_healthy
+    group_add:
+      - "10001"
+    env_file:
+      - path: "${ENV_FILE:-./.env}"
+        format: raw
+    environment:
+      LISTEN_HOST: 0.0.0.0
+      AUTH_SOCKET: /run/llm-bridge-auth/app.sock
+      CONFIG_FILE: /app/config.json
+      CODEX_MODELS_FILE: /app/config/codex/models.json
+      PRICING_DIR: /app/config/pricing
+      USAGE_DB: /app/data/usage.sqlite
     ports:
       - "${BIND_IP:-127.0.0.1}:${PORT:-4000}:${PORT:-4000}"
     volumes:
       - "${USAGE_DATA_DIR:-bridge-usage}:/app/data"
+      - auth-app-socket:/run/llm-bridge-auth:ro
+      - type: bind
+        source: "${CONFIG_FILE:-./config.json}"
+        target: /app/config.json
+        read_only: true
+        bind:
+          create_host_path: false
       - type: bind
         source: "${CODEX_MODELS_FILE:-./config/codex/models.json}"
         target: /app/config/codex/models.json
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: "${PRICING_DIR:-./config/pricing}"
+        target: /app/config/pricing
         read_only: true
         bind:
           create_host_path: false
@@ -30,5 +95,70 @@ services:
         max-size: "10m"
         max-file: "3"
 
+  authorize:
+    profiles: [authorize]
+    image: "${AUTH_IMAGE:-ghcr.io/zexindai/llm-bridge-auth:latest}"
+    pull_policy: always
+    network_mode: host
+    command: ["authorize", "--slot", "${AUTHORIZE_SLOT:-chatgpt-personal}"]
+    environment:
+      CONFIG_FILE: /app/config.json
+      AUTH_CREDENTIALS_DIR: /var/lib/llm-bridge-auth
+      LLM_BRIDGE_AUTHORIZE_IP: "${LLM_BRIDGE_AUTHORIZE_IP:-}"
+      LLM_BRIDGE_AUTHORIZE_PORT: "${LLM_BRIDGE_AUTHORIZE_PORT:-18769}"
+      LLM_BRIDGE_REAUTHORIZE: "${LLM_BRIDGE_REAUTHORIZE:-}"
+      LLM_BRIDGE_RUNTIME_DIR: /run/llm-bridge-auth-op
+    volumes:
+      - "${AUTH_CREDENTIALS_DIR:-auth-credentials}:/var/lib/llm-bridge-auth"
+      - type: bind
+        source: "${CONFIG_FILE:-./config.json}"
+        target: /app/config.json
+        read_only: true
+        bind:
+          create_host_path: false
+    tmpfs:
+      - /run/llm-bridge-auth-op:rw,noexec,nosuid,nodev,size=1m,uid=10001,gid=10001,mode=0700
+    healthcheck:
+      disable: true
+    restart: "no"
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    logging:
+      driver: none
+
+  manager:
+    profiles: [manager]
+    image: "${AUTH_IMAGE:-ghcr.io/zexindai/llm-bridge-auth:latest}"
+    pull_policy: always
+    environment:
+      CONFIG_FILE: /app/config.json
+      AUTH_CREDENTIALS_DIR: /var/lib/llm-bridge-auth
+      AUTH_ADMIN_SOCKET: /run/llm-bridge-auth-admin/admin.sock
+    volumes:
+      - "${AUTH_CREDENTIALS_DIR:-auth-credentials}:/var/lib/llm-bridge-auth"
+      - auth-admin-socket:/run/llm-bridge-auth-admin
+      - type: bind
+        source: "${CONFIG_FILE:-./config.json}"
+        target: /app/config.json
+        read_only: true
+        bind:
+          create_host_path: false
+    healthcheck:
+      disable: true
+    restart: "no"
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    logging:
+      driver: none
+
 volumes:
   bridge-usage:
+  auth-credentials:
+  auth-app-socket:
+  auth-admin-socket:

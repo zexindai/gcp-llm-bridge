@@ -1,7 +1,15 @@
 .env
 .env.*
 .env-*
-!.env.example
+auth.env
+!*.env.example
+/config.json
+!config.example.json
+config/nginx/*.conf
+!config/nginx/*.example
+/llm-bridge.conf
+/gcp-llm-bridge.conf
+
 node_modules/
 __pycache__/
 *.pyc
@@ -13,7 +21,6 @@ reports/
 
 # Host-specific configuration and original handoff/evidence (kept locally).
 /local/
-/gcp-llm-bridge.conf
 
 # Workspace metadata managed by the host, not project source.
 /.agents/

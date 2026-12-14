@@ -61,12 +61,11 @@ export function toSearchRequest(value) {
   };
 }
 
-// Only used for standalone searches built by toSearchRequest.
-export function studioSearchRequest(chat, model, key) {
+// Build AI Studio native :generateContent request (credentials injected in auth container).
+export function studioSearchRequest(chat, bareModel) {
   const [system, user] = chat.messages;
   return {
-    url: new URL(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`),
-    headers: { 'x-goog-api-key': key },
+    path: `/models/${bareModel}:generateContent`,
     body: {
       systemInstruction: { parts: [{ text: system.content }] },
       contents: [{ role: 'user', parts: [{ text: user.content }] }],

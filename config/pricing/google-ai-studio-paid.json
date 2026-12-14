@@ -1,0 +1,37 @@
+{
+  "currency": "USD",
+  "unit_tokens": 1000000,
+  "location": "ai-studio",
+  "tier": "paid-standard",
+  "verified_at": "2026-12-14",
+  "sources": [
+    "https://ai.google.dev/gemini-api/docs/pricing"
+  ],
+  "notes": [
+    "Published Google AI Studio (Gemini API) Paid Tier standard token rates; not Batch or Free Tier.",
+    "Prices are a manually verified snapshot, not automatically refreshed.",
+    "Gemini 4 Carbon, Neon, and Argon are Paid Tier only. Argon is deprecated effective 2026-12-15 and auto-routes to Carbon.",
+    "Gemini Embedding 2 rate ($0.20/1M) reflects Paid Tier text input (llm-bridge /v1/embeddings is text-only).",
+    "Excludes taxes, separate Google Search grounding charges ($14/1,000 requests after 5,000/month free), and unreported usage."
+  ],
+  "models": {
+    "google/gemini-4-neon": [
+      {"from": "2026-11-24", "input": "3", "cache_hit": "0.15", "output": "15"}
+    ],
+    "google/gemini-4-hydrogen": [
+      {"from": "2026-11-24", "input": "1.5", "cache_hit": "0.075", "output": "7.5"}
+    ],
+    "google/gemini-4-carbon": [
+      {"from": "2026-11-24", "input": "4", "cache_hit": "0.2", "output": "20"}
+    ],
+    "google/gemini-4-argon": [
+      {"from": "2026-11-24", "input": "4", "cache_hit": "0.2", "output": "20"}
+    ],
+    "google/gemini-embedding-001": [
+      {"from": "2026-11-24", "input": "0.15", "cache_hit": "0", "output": "0"}
+    ],
+    "google/gemini-embedding-2": [
+      {"from": "2026-11-24", "input": "0.2", "cache_hit": "0", "output": "0"}
+    ]
+  }
+}

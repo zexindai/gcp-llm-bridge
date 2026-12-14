@@ -3,23 +3,29 @@
   "unit_tokens": 1000000,
   "location": "global",
   "tier": "standard",
-  "verified_at": "2026-11-24",
+  "verified_at": "2026-12-14",
   "sources": [
     "https://cloud.google.com/model-garden/pricing?hl=en",
-    "https://cloud.google.com/model-garden/partner-models/pricing?hl=en"
+    "https://cloud.google.com/model-garden/partner-models/pricing?hl=en",
+    "https://cloud.google.com/vertex-ai/generative-ai/pricing?hl=en"
   ],
   "notes": [
     "Published Global standard pay-as-you-go token rates; not Priority or Batch.",
     "Prices are a manually verified snapshot, not automatically refreshed.",
-    "Carbon and Argon prices before December 2026 include the advertised promotional credit.",
-    "Excludes taxes, account-specific discounts, separate tool/search charges, cache writes/storage, and unreported usage."
+    "Carbon and Argon prices before December 2026 include the advertised 50% promotional credit. Argon is deprecated effective 2026-12-15 and auto-routes to Carbon at Carbon rates.",
+    "Neon and Hydrogen cache_write pricing ($3.75 / $1.875 per 1M tokens) takes effect on 2027-01-12.",
+    "DeepSeek-V4.1-Flash-1017 cache hit rate is $0.006/1M (distinct from base DeepSeek-V4.1-Flash at $0.03/1M).",
+    "Gemini Embedding 2 rate ($0.20/1M) reflects online text input (llm-bridge /v1/embeddings is text-only). Legacy text-embedding-005 and text-multilingual-embedding-002 are billed per 1,000 characters ($0.000025/1K chars) on Vertex AI and intentionally left unpriced in token-based reports.",
+    "Excludes taxes, account-specific discounts, separate tool/search charges, cache storage, and unreported usage."
   ],
   "models": {
     "google/gemini-4-neon": [
-      {"from": "2026-11-24", "input": "3", "cache_hit": "0.15", "output": "15"}
+      {"from": "2026-11-24", "until": "2027-01-12", "input": "3", "cache_hit": "0.15", "cache_write": "0", "output": "15"},
+      {"from": "2027-01-12", "input": "3", "cache_hit": "0.15", "cache_write": "3.75", "output": "15"}
     ],
     "google/gemini-4-hydrogen": [
-      {"from": "2026-11-24", "input": "1.5", "cache_hit": "0.075", "output": "7.5"}
+      {"from": "2026-11-24", "until": "2027-01-12", "input": "1.5", "cache_hit": "0.075", "cache_write": "0", "output": "7.5"},
+      {"from": "2027-01-12", "input": "1.5", "cache_hit": "0.075", "cache_write": "1.875", "output": "7.5"}
     ],
     "google/gemini-4-carbon": [
       {"from": "2026-11-24", "until": "2026-12-01", "input": "2", "cache_hit": "0.1", "output": "10"},
@@ -30,10 +36,16 @@
       {"from": "2026-12-01", "input": "4", "cache_hit": "0.2", "output": "20"}
     ],
     "deepseek-ai/deepseek-v4.1-flash-1017-maas": [
-      {"from": "2026-11-24", "input": "0.3", "cache_hit": "0.03", "output": "1.2"}
+      {"from": "2026-11-24", "input": "0.3", "cache_hit": "0.006", "output": "1.2"}
     ],
     "zai-org/glm-5.2-maas": [
       {"from": "2026-11-24", "input": "1.4", "cache_hit": "0.14", "output": "4.4"}
+    ],
+    "google/gemini-embedding-001": [
+      {"from": "2026-11-24", "input": "0.15", "cache_hit": "0", "output": "0"}
+    ],
+    "google/gemini-embedding-2": [
+      {"from": "2026-11-24", "input": "0.2", "cache_hit": "0", "output": "0"}
     ]
   }
 }

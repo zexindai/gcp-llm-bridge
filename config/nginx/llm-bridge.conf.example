@@ -1,7 +1,7 @@
 # Replace api.example.com, certificate paths and upstream IP before installing.
-# 192.0.2.10 is a documentation-only IP; use the Bridge address reachable by Nginx.
-# Clients supply BRIDGE_API_KEY through Authorization; do not hardcode keys here.
-log_format gcp_bridge_json escape=json
+# 192.0.2.10 is a documentation-only IP; use the gateway address reachable by Nginx.
+# Clients supply a CLIENT_KEY_* through Authorization; do not hardcode keys here.
+log_format llm_bridge_json escape=json
     '{"time":"$time_iso8601","request_id":"$request_id",'
     '"bridge_request_id":"$upstream_http_x_request_id",'
     '"method":"$request_method","uri":"$uri","status":"$status",'
@@ -11,7 +11,7 @@ log_format gcp_bridge_json escape=json
     '"upstream_header_time":"$upstream_header_time",'
     '"upstream_response_time":"$upstream_response_time"}';
 
-upstream gcp_bridge_backend {
+upstream llm_bridge_backend {
     server 192.0.2.10:4000;
     keepalive 16;
     keepalive_timeout 4s;
@@ -35,10 +35,10 @@ server {
     ssl_protocols TLSv1.2 TLSv1.3;
 
     client_max_body_size 64m;
-    access_log /var/log/nginx/gcp-bridge-access.log gcp_bridge_json;
+    access_log /var/log/nginx/llm-bridge-access.log llm_bridge_json;
 
     location / {
-        proxy_pass http://gcp_bridge_backend;
+        proxy_pass http://llm_bridge_backend;
         proxy_http_version 1.1;
 
         proxy_set_header Host $host;

@@ -1,0 +1,533 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>ChatGPT 账号授权</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font: 100%/1.65 system-ui, "PingFang SC", "Microsoft YaHei", sans-serif;
+      color: #172f2b;
+      background: #edf3ee;
+    }
+
+    * { box-sizing: border-box; }
+
+    [hidden] { display: none !important; }
+
+    body {
+      max-width: 72rem;
+      margin: 0 auto;
+      padding: clamp(1.25rem, 5vw, 4.5rem) clamp(1rem, 5vw, 3rem);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: .55rem;
+      margin-bottom: clamp(1.1rem, 5vw, 3.2rem);
+      font: 650 .95rem ui-monospace, monospace;
+    }
+
+    .brand::before {
+      width: .5rem;
+      height: .5rem;
+      border-radius: 50%;
+      background: #17684f;
+      content: "";
+    }
+
+    main {
+      display: grid;
+      grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr);
+      align-items: start;
+      gap: clamp(1.5rem, 6vw, 5rem);
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(2.15rem, 5vw, 3.5rem);
+      line-height: 1.15;
+      letter-spacing: -.05em;
+    }
+
+    h2, p { margin: 0; }
+
+    .intro, .help { color: #435b54; }
+
+    .intro { margin-top: .9rem; }
+
+    aside {
+      margin-top: 1.4rem;
+      padding: .8rem 1rem;
+      border-left: 3px solid #9a6f26;
+      border-radius: .2rem .55rem .55rem .2rem;
+      background: #fff5df;
+      color: #64481d;
+      font-size: .9rem;
+    }
+
+    .workflow {
+      padding: clamp(1.1rem, 4vw, 2rem);
+      border: 1px solid #d5e0d8;
+      border-radius: 1.15rem;
+      background: #fff;
+      box-shadow: 0 .65rem 2rem rgba(23, 47, 43, .06);
+    }
+
+    section + section {
+      margin-top: 1.3rem;
+      padding-top: 1.3rem;
+      border-top: 1px solid #dce5df;
+    }
+
+    h2 {
+      font-size: 1.15rem;
+      line-height: 1.4;
+    }
+
+    .help {
+      margin-top: .35rem;
+      font-size: .9rem;
+    }
+
+    .action {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 2.75rem;
+      margin-top: .85rem;
+      padding: .45rem .95rem;
+      border: 1px solid #1c5d49;
+      border-radius: .55rem;
+      background: #1c5d49;
+      color: #fff;
+      font: inherit;
+      font-weight: 650;
+      text-align: center;
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    .action:hover:not(:disabled) { background: #124734; }
+
+    .action:disabled {
+      opacity: .65;
+      cursor: wait;
+    }
+
+    a.action {
+      border-color: #202827;
+      background: #202827;
+    }
+
+    a.action:hover { background: #090f0e; }
+
+    .public-label {
+      display: block;
+      width: fit-content;
+      max-width: 100%;
+      margin-top: .75rem;
+      padding: .55rem .65rem;
+      border: 1px solid #dce5df;
+      border-radius: .45rem;
+      background: #eef5f0;
+      font: 650 clamp(.9rem, 4vw, 1.2rem) ui-monospace, monospace;
+      letter-spacing: .06em;
+      overflow-wrap: anywhere;
+    }
+
+    label {
+      display: block;
+      margin-top: .8rem;
+      font-size: .95rem;
+      font-weight: 650;
+    }
+
+    input {
+      display: block;
+      width: 100%;
+      min-height: 2.75rem;
+      margin-top: .3rem;
+      padding: .5rem .65rem;
+      border: 1px solid #82998e;
+      border-radius: .48rem;
+      background: #fffeff;
+      color: inherit;
+      font: inherit;
+    }
+
+    :focus-visible {
+      outline: 2px solid #1c5d49;
+      outline-offset: 3px;
+    }
+
+    #status:not(:empty) {
+      margin-top: 1rem;
+      padding: .65rem .8rem;
+      border-radius: .5rem;
+      background: #edf5f0;
+      color: #224b3a;
+      font-size: .9rem;
+    }
+
+    #status[data-state="error"]:not(:empty) {
+      background: #fff0e8;
+      color: #853b22;
+    }
+
+    @media (max-width: 48rem) {
+      main { grid-template-columns: minmax(0, 1fr); }
+    }
+
+    @media (max-width: 28rem) {
+      .action { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <header class="brand">llm-bridge · ChatGPT OAuth</header>
+  <main>
+    <div>
+      <h1>ChatGPT 账号授权</h1>
+      <p class="intro">仅供个人自托管使用。连接你的 ChatGPT 账号，并选择是否允许此应用使用你的套餐。</p>
+      <aside>只可分享公开配对编号。请勿分享授权链接、回调地址、授权码或令牌。回调地址含一次性授权数据，粘贴后请用无关文本覆盖剪贴板，并清除已开启的剪贴板历史。</aside>
+    </div>
+    <div class="workflow">
+      <section id="pairing" aria-labelledby="pair-title">
+        <h2 id="pair-title">1. 配对此浏览器</h2>
+        <p class="help">请先确认此页使用可信的 HTTPS 地址。若浏览器发出证书警告，请停止，切勿跳过验证。</p>
+        <button id="pair" class="action" type="button" disabled>获取配对编号</button>
+        <div id="pair-details" hidden>
+          <p class="help">请将公开配对编号告诉服务器操作员。编号两分钟内有效，核准后请保留当前页面，不要刷新。</p>
+          <output id="pair-label" class="public-label" aria-label="公开配对编号"></output>
+        </div>
+      </section>
+
+      <section id="authorization" aria-labelledby="authorization-title" hidden>
+        <h2 id="authorization-title">2. 登录并确认权限</h2>
+        <p class="help">操作员核准后，准备本次授权。在 OpenAI 新标签页选择账号和工作区，确认应用名称和所需权限。</p>
+        <button id="begin" class="action" type="button">准备授权</button>
+        <a id="open" class="action" target="_blank" rel="noopener noreferrer" hidden>Continue with ChatGPT</a>
+      </section>
+
+      <section id="completion" aria-labelledby="completion-title" hidden>
+        <h2 id="completion-title">3. 返回授权结果</h2>
+        <p class="help" id="callback-help">仅当 OpenAI 跳转到本次回环地址后，新标签页显示「无法连接」时，从地址栏复制完整地址粘贴到此处。如果出现陌生网页或其他服务，请立即停止。</p>
+        <form id="callback-form" autocomplete="off">
+          <label for="callback">本次回环地址</label>
+          <input id="callback" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="16384" aria-describedby="callback-help">
+          <button class="action" id="finish" type="submit">提交授权结果</button>
+        </form>
+      </section>
+      <p id="status" role="status" aria-atomic="true"></p>
+    </div>
+  </main>
+  <script>
+    "use strict";
+
+    const issuer = "https://auth.openai.com";
+    const authorizeEndpoint = issuer + "/api/accounts/authorize";
+    const pairing = document.getElementById("pairing");
+    const pair = document.getElementById("pair");
+    const pairDetails = document.getElementById("pair-details");
+    const pairLabel = document.getElementById("pair-label");
+    const authorization = document.getElementById("authorization");
+    const begin = document.getElementById("begin");
+    const open = document.getElementById("open");
+    const completion = document.getElementById("completion");
+    const form = document.getElementById("callback-form");
+    const callback = document.getElementById("callback");
+    const finish = document.getElementById("finish");
+    const status = document.getElementById("status");
+    const errorMessages = {
+      access_denied: "已取消授权。",
+      already_registered: "服务器已有应用注册。如需重连，请由操作员启用重新授权模式。",
+      attempt_in_progress: "服务器已有进行中的授权。请与服务器操作员核对。",
+      authorization_failed: "服务器未能完成授权。请联系服务器操作员。",
+      callback_timeout: "本次授权已过期。请联系服务器操作员重新开始。",
+      forbidden: "服务器拒绝了此请求。请联系服务器操作员。",
+      identity_mismatch: "已验证的账号与现有连接不匹配。请联系服务器操作员。",
+      invalid_callback_client: "服务器无法验证本次授权的应用注册。",
+      invalid_callback_issuer: "服务器未能验证授权签发方。请联系服务器操作员。",
+      invalid_callback_state: "服务器未能核对本次回环地址。请联系服务器操作员。",
+      invalid_callback_target: "服务器未能核对本次回环地址。请联系服务器操作员。",
+      invalid_grant: "授权码已失效。请联系服务器操作员重新开始。",
+      invalid_id_token: "服务器未能验证 ChatGPT 身份。",
+      invalid_token_response: "服务器未能验证 OpenAI 返回的授权结果。",
+      jwks_unavailable: "服务器暂时无法获取 OpenAI 的身份验证密钥。",
+      no_pending_attempt: "服务器未找到有效的授权尝试。请联系服务器操作员。",
+      not_paired: "此浏览器尚未获准。请确认服务器操作员已核准后再试。",
+      not_registered: "服务器尚未完成首次授权，无法重新授权。请联系服务器操作员。",
+      pair_in_progress: "服务器已有配对请求。请联系服务器操作员。",
+      server_state_changed: "服务器的连接状态已变化。请联系服务器操作员。",
+      token_exchange_failed: "服务器未能向 OpenAI 完成换码。",
+      unavailable: "此授权入口暂不可用。请联系服务器操作员。"
+    };
+    const callbackMessages = {
+      target: "回环地址的开头或目标与本次授权不匹配。请复制完整地址。",
+      issuer: "回环地址的授权签发方缺失或不匹配。请核对本次授权的地址。",
+      state: "回环地址的校验值与本次授权不匹配。请核对本次授权的地址。",
+      fields: "回环地址含无效或重复字段。请复制完整地址。",
+      code: "回环地址缺少有效的授权码。请核对本次授权的地址。",
+      client: "回环地址缺少有效的应用注册标识。请核对本次授权的地址。"
+    };
+    const unknownResult = "暂时无法确认服务器结果。请联系服务器操作员。";
+    let attempt = null;
+    let departed = false;
+    let pageKey = "";
+
+    function show(message, state) {
+      status.textContent = message;
+      status.dataset.state = state;
+    }
+
+    function report(error) {
+      show(Object.hasOwn(errorMessages, error) ? errorMessages[error] : unknownResult, "error");
+    }
+
+    async function post(path, payload) {
+      const response = await fetch(path, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "X-Portal": "1",
+          "X-Page-Key": pageKey
+        },
+        body: JSON.stringify(payload),
+        credentials: "same-origin",
+        mode: "same-origin",
+        redirect: "error",
+        referrerPolicy: "no-referrer",
+        cache: "no-store"
+      });
+      const data = await response.json();
+      if (!response.ok) {
+        return {error: typeof data?.error === "string" ? data.error : ""};
+      }
+      return {data};
+    }
+
+    function isPrintableToken(value, maxLength) {
+      return typeof value === "string" && value.length <= maxLength && /^[\x21-\x7e]+$/.test(value);
+    }
+
+    function readAttempt(value) {
+      if (!isPrintableToken(value, 16384) || value.includes("#") ||
+          value.split("?", 1)[0] !== authorizeEndpoint) return null;
+      const params = new URL(value).searchParams;
+      const redirects = params.getAll("redirect_uri");
+      const states = params.getAll("state");
+      const clients = params.getAll("client_id");
+      if (redirects.length !== 1 || states.length !== 1 || !isPrintableToken(states[0], 128) || clients.length > 1) {
+        return null;
+      }
+      let expectedClient = null;
+      if (clients.length === 1) {
+        if (!isPrintableToken(clients[0], 256)) return null;
+        if (clients[0] !== "dynamic_agent_client") expectedClient = clients[0];
+      }
+      const loopback = /^http:\/\/127\.0\.0\.1:([1-9][0-9]{4})\/auth\/callback$/.exec(redirects[0]);
+      if (!loopback || Number(loopback[1]) < 49152 || Number(loopback[1]) > 65535) return null;
+      return {redirect_uri: redirects[0], state: states[0], expectedClient};
+    }
+
+    function readCallback(value) {
+      const separator = value.indexOf("?");
+      if (!attempt || separator < 0 || value.slice(0, separator) !== attempt.redirect_uri) {
+        return {reason: "target"};
+      }
+      if (!isPrintableToken(value, 16384) || value.includes("#")) return {reason: "fields"};
+
+      const params = new Map();
+      for (const field of value.slice(separator + 1).split("&")) {
+        const equals = field.indexOf("=");
+        if (equals < 1) return {reason: "fields"};
+        const key = decodeURIComponent(field.slice(0, equals).replaceAll("+", " "));
+        if (!["state", "iss", "code", "client_id", "error", "error_description", "scope"].includes(key) ||
+            params.has(key)) {
+          return {reason: "fields"};
+        }
+        params.set(key, decodeURIComponent(field.slice(equals + 1).replaceAll("+", " ")));
+      }
+      const base = {redirect_uri: attempt.redirect_uri, state: attempt.state};
+      if (params.has("error")) {
+        if (params.has("iss") && params.get("iss") !== issuer) return {reason: "issuer"};
+        if (params.get("state") !== attempt.state) return {reason: "state"};
+        const error = params.get("error");
+        if (params.has("code") || params.has("client_id") || !isPrintableToken(error, 128)) {
+          return {reason: "fields"};
+        }
+        const payload = {...base, error};
+        if (params.has("iss")) payload.iss = issuer;
+        return {payload};
+      }
+      if (params.get("iss") !== issuer) return {reason: "issuer"};
+      if (params.get("state") !== attempt.state) return {reason: "state"};
+
+      const code = params.get("code");
+      if (params.has("error_description")) return {reason: "fields"};
+      if (!isPrintableToken(code, 4096)) return {reason: "code"};
+      if (params.has("client_id")) {
+        const client_id = params.get("client_id");
+        if (!isPrintableToken(client_id, 256) || client_id === "dynamic_agent_client" ||
+            (attempt.expectedClient !== null && client_id !== attempt.expectedClient)) {
+          return {reason: "client"};
+        }
+        return {payload: {...base, iss: issuer, code, client_id}};
+      }
+      if (attempt.expectedClient === null) return {reason: "client"};
+      return {payload: {...base, iss: issuer, code}};
+    }
+
+    function discardAttempt() {
+      callback.value = "";
+      form.remove();
+      open.removeAttribute("href");
+      open.remove();
+      attempt = null;
+      pairing.hidden = true;
+      authorization.hidden = true;
+      completion.hidden = true;
+    }
+
+    pair.addEventListener("click", async () => {
+      pair.disabled = true;
+      show("正在请求配对…", "pending");
+      try {
+        const result = await post("/pair", {});
+        if (departed) return;
+        if ("error" in result) {
+          report(result.error);
+          pair.disabled = false;
+          return;
+        }
+        const label = result.data?.label;
+        if (typeof label !== "string" || !/^[0-9a-f]{16}$/.test(label)) {
+          show(unknownResult, "error");
+          return;
+        }
+        pair.hidden = true;
+        pairLabel.textContent = label;
+        pairDetails.hidden = false;
+        authorization.hidden = false;
+        begin.focus();
+        show("已生成配对编号，等待操作员核准。", "pending");
+      } catch {
+        if (!departed) show(unknownResult, "error");
+      }
+    });
+
+    begin.addEventListener("click", async () => {
+      begin.disabled = true;
+      show("正在准备授权…", "pending");
+      try {
+        const result = await post("/begin", {});
+        if (departed) return;
+        if ("error" in result) {
+          report(result.error);
+          begin.disabled = result.error !== "not_paired";
+          return;
+        }
+        const url = result.data?.url;
+        attempt = readAttempt(url);
+        if (!attempt) {
+          discardAttempt();
+          show("服务器未提供有效的 OpenAI 授权入口。", "error");
+          return;
+        }
+        pairLabel.textContent = "";
+        pairing.hidden = true;
+        begin.hidden = true;
+        open.href = url;
+        open.hidden = false;
+        completion.hidden = false;
+        open.focus();
+        show("", "ready");
+      } catch {
+        if (!departed) show(unknownResult, "error");
+      }
+    });
+
+    form.addEventListener("submit", async event => {
+      event.preventDefault();
+      let parsed;
+      try {
+        parsed = readCallback(callback.value);
+      } catch {
+        parsed = {reason: "fields"};
+      } finally {
+        callback.value = "";
+      }
+      if (!parsed.payload) {
+        show(callbackMessages[parsed.reason], "error");
+        callback.focus();
+        return;
+      }
+
+      const wasDenial = Object.hasOwn(parsed.payload, "error");
+      if (wasDenial) {
+        attempt = null;
+        open.removeAttribute("href");
+        open.hidden = true;
+        completion.hidden = true;
+        finish.disabled = true;
+      } else {
+        discardAttempt();
+      }
+      show("正在确认授权结果…", "pending");
+      let keepSession = false;
+      try {
+        const result = await post("/finish", parsed.payload);
+        if (departed) return;
+        if ("error" in result) {
+          if (wasDenial && result.error === "access_denied") {
+            keepSession = true;
+            authorization.hidden = false;
+            begin.hidden = false;
+            begin.disabled = false;
+            finish.disabled = false;
+            show("已取消授权。如需继续，请重新点击「准备授权」。", "error");
+            begin.focus();
+          } else {
+            discardAttempt();
+            report(result.error);
+          }
+        } else if (!wasDenial && result.data?.plan_authorized === true) {
+          show("服务器已保存授权。符合条件的请求可使用你的 ChatGPT 套餐，用量可在 ChatGPT 设置管理。", "success");
+        } else if (!wasDenial && result.data?.plan_authorized === false) {
+          show("服务器已保存身份连接。此应用未获得 ChatGPT 套餐权限。", "identity");
+        } else {
+          discardAttempt();
+          show(unknownResult, "error");
+        }
+      } catch {
+        discardAttempt();
+        if (!departed) show(unknownResult, "error");
+      } finally {
+        parsed = null;
+        if (!keepSession) pageKey = "";
+      }
+    });
+
+    window.addEventListener("pagehide", () => {
+      departed = true;
+      pageKey = "";
+      discardAttempt();
+    });
+    window.addEventListener("pageshow", event => {
+      if (event.persisted) show("此页面的授权已结束。请联系服务器操作员。", "error");
+    });
+
+    if (location.protocol === "https:" && window.isSecureContext) {
+      const bytes = crypto.getRandomValues(new Uint8Array(32));
+      pageKey = Array.from(bytes, byte => byte.toString(16).padStart(2, "0")).join("");
+      pair.disabled = false;
+    } else {
+      show("请通过可信的 HTTPS 地址访问此页。", "error");
+    }
+  </script>
+</body>
+</html>
