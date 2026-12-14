@@ -45,7 +45,7 @@
 | --- | --- | --- |
 | `GET /healthz` | 无 | 本地健康检查（检查 SQLite 可读性） |
 | `GET /v1/models` | Bearer Client Key | 返回当前客户端允许访问的静态模型与在线 OAuth 模型 |
-| `GET /v1/codex/models` | Bearer Client Key | 按客户端权限过滤 `config/codex/models.json` |
+| `GET /v1/codex/models` | Bearer Client Key | 专为 Codex CLI 提供的非标准接口，返回当前客户端允许的 `config/codex/models.json` 模型能力目录 |
 | `GET /v1/usage` | Bearer Client Key | 查询当前 `client_id` 的累计/按日/按月/按小时用量（不暴露内部 `upstream` 名称） |
 | `POST /v1/chat/completions` | Bearer Client Key | Google Chat Completions 透传与备选重试（`siwc-responses` 上游返回 400） |
 | `POST /v1/responses` | Bearer Client Key | Google 走 Responses↔Chat 转换，OpenAI SIWC 走原生 `/v1/responses` 透传 |
