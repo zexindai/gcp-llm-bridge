@@ -33,4 +33,4 @@ Use when CC Switch forwards Responses payloads natively to `gateway`:
 | Keep official Fast tier | Disabled |
 | Full URL | Disabled |
 
-With the URL ending in `/v1`, the client automatically posts to `/v1/responses`. Use exact model IDs permitted in your client's `config.json` (`clients`) rules; unauthorized models return HTTP `403 model_not_allowed` before reaching any upstream.
+With the URL ending in `/v1`, the client posts to `/v1/responses`. Models must be permitted in the client's `config.json` rules; other models return HTTP `403 model_not_allowed`.

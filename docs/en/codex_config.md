@@ -39,7 +39,7 @@ remote_compaction = "unsupported"
 external_web_access = true
 ```
 
-Customize `base_url` (`https://your-domain/v1` or `http://BRIDGE_HOST:4000/v1`), `experimental_bearer_token` (your `CLIENT_KEY_*` from `.env` — **never** an upstream key), and `model` (note: `google/gemini-4-argon` is deprecated effective `2026-12-15` and redirects upstream to `google/gemini-4-carbon`; prefer `google/gemini-4-hydrogen`, `google/gemini-4-neon`, or `google/gemini-4-carbon`).
+Customize `base_url` (`https://your-domain/v1` or `http://BRIDGE_HOST:4000/v1`), `experimental_bearer_token` (use a `CLIENT_KEY_*` from `.env`), and `model` (for example `google/gemini-4-hydrogen`, `google/gemini-4-neon`, or `google/gemini-4-carbon`).
 
 ## Search & Multi-Upstream Usage
 
@@ -52,4 +52,4 @@ Customize `base_url` (`https://your-domain/v1` or `http://BRIDGE_HOST:4000/v1`),
 2. Restart Codex (and any running `codex app-server` daemon).
 3. Test short text, file tools (`apply_patch`), and live search in a fresh thread.
 
-If you switch keys in `config.toml`, start a new conversation thread because AES-256-GCM sealed thought signatures (`encrypted_content`) are bound to the client key.
+If you change client keys in `config.toml`, start a new thread because encrypted thought state (`encrypted_content`) is bound to the client key.

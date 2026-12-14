@@ -39,7 +39,7 @@ remote_compaction = "unsupported"
 external_web_access = true
 ```
 
-将 `base_url` 改为你的 `https://你的域名/v1` 或 `http://BRIDGE_HOST:4000/v1`，将 `experimental_bearer_token` 替换为 `.env` 中对应的 `CLIENT_KEY_*`（**切勿填入 Google 上游 Key**）。注：`google/gemini-4-argon` 将于 `2026-12-15` 起停用并路由至 `google/gemini-4-carbon`，建议改选 `google/gemini-4-hydrogen`、`google/gemini-4-neon` 或 `google/gemini-4-carbon`。
+将 `base_url` 改为你的 `https://你的域名/v1` 或 `http://BRIDGE_HOST:4000/v1`，将 `experimental_bearer_token` 替换为 `.env` 中对应的 `CLIENT_KEY_*`，并按需选择 `model`（例如 `google/gemini-4-hydrogen`、`google/gemini-4-neon` 或 `google/gemini-4-carbon`）。
 
 ## 搜索与多上游模型使用
 
@@ -52,4 +52,4 @@ external_web_access = true
 2. 重启 Codex（以及后台残留的 `codex app-server` 守护进程）。
 3. 新建对话测试短文本、只读文件工具（`apply_patch`）与实时搜索。
 
-如更换了客户端 `CLIENT_KEY_*`，请在客户端开启新会话（`encrypted_content` 思考签名使用原客户端 Key 做 AES-256-GCM 绑定）。
+如更换了 `config.toml` 中的客户端 Key，请开启新对话，因为加密思考状态（`encrypted_content`）与客户端 Key 绑定。

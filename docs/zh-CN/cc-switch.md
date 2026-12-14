@@ -33,4 +33,4 @@ CC Switch 可按两种模式接入 `gateway`：使用 **Chat Completions** 模�
 | 保持官方 Fast 档位 | 关闭 |
 | 完整 URL | 关闭 |
 
-地址以 `/v1` 结尾时，客户端会自动拼接 `/responses`。所有模型均受 `config.json`（`clients` 段）对应 `client_id` 策略约束，越权模型将在访问上游前被本地拦截并返回 `403 model_not_allowed`。
+地址以 `/v1` 结尾时，客户端会自动请求 `/v1/responses`。模型需在 `config.json` 对应客户端的路由规则中放行，未允许的模型会返回 `403 model_not_allowed`。
