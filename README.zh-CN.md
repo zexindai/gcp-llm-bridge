@@ -41,16 +41,16 @@
 
 ## 接口概览
 
-| 接口 | 认证 | 说明 |
-| --- | --- | --- |
-| `GET /healthz` | 无 | 本地健康检查（检查 SQLite 可读性） |
-| `GET /v1/models` | Bearer Client Key | 返回当前客户端允许访问的静态模型与在线 OAuth 模型 |
-| `GET /v1/codex/models` | Bearer Client Key | 专为 Codex CLI 提供的非标准接口，返回当前客户端允许的 `config/codex/models.json` 模型能力目录 |
-| `GET /v1/usage` | Bearer Client Key | 查询当前 `client_id` 的累计/按日/按月/按小时用量（不暴露内部 `upstream` 名称） |
-| `POST /v1/chat/completions` | Bearer Client Key | Google Chat Completions 透传与备选重试（`siwc-responses` 上游返回 400） |
-| `POST /v1/responses` | Bearer Client Key | Google 走 Responses↔Chat 转换，OpenAI SIWC 走原生 `/v1/responses` 透传 |
-| `POST /v1/alpha/search` | Bearer Client Key | Google 独立网络搜索（支持 `search_model` 覆盖与 AI Studio 备选切换） |
-| `POST /v1/embeddings` | Bearer Client Key | OpenAI 文本向量接口（支持 AI Platform 与 AI Studio，兼容 `/v1/embedding`） |
+| 接口 | 类型 | 认证 | 说明 |
+| --- | --- | --- | --- |
+| `GET /healthz` | 服务内置 | 无 | 本地健康检查（检查 SQLite 可读性） |
+| `GET /v1/models` | OpenAI 兼容 | Bearer Client Key | 返回当前客户端允许访问的静态模型与在线 OAuth 模型 |
+| `POST /v1/chat/completions` | OpenAI 兼容 | Bearer Client Key | Google Chat Completions 透传与备选重试（`siwc-responses` 上游返回 400） |
+| `POST /v1/responses` | OpenAI 兼容 | Bearer Client Key | Google 走 Responses↔Chat 转换，OpenAI SIWC 走原生 `/v1/responses` 透传 |
+| `POST /v1/embeddings` | OpenAI 兼容 | Bearer Client Key | OpenAI 文本向量接口（支持 AI Platform 与 AI Studio，兼容 `/v1/embedding`） |
+| `GET /v1/codex/models` | 非标准（Codex） | Bearer Client Key | 专为 Codex / Codex CLI 提供的模型能力目录，按客户端权限过滤 `config/codex/models.json` |
+| `POST /v1/alpha/search` | 非标准（Codex） | Bearer Client Key | 专为 Codex / Codex CLI 提供的 Google 独立网络搜索（支持 `search_model` 覆盖与 AI Studio 备选切换） |
+| `GET /v1/usage` | 非标准（网关扩展） | Bearer Client Key | 查询当前 `client_id` 的累计/按日/按月/按小时用量（不暴露内部 `upstream` 名称） |
 
 - 在宿主机查看按客户端、模型和上游汇总的用量与费用：
   ```bash

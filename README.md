@@ -49,16 +49,16 @@ Requires Docker Compose 2.30.0 or newer. See [Deployment & Operations](docs/en/o
 
 ## API Endpoints
 
-| Endpoint | Auth | Behavior |
-| --- | --- | --- |
-| `GET /healthz` | None | Local health check (verifies SQLite readability) |
-| `GET /v1/models` | Bearer Client Key | Lists permitted static models and active OAuth models |
-| `GET /v1/codex/models` | Bearer Client Key | Non-standard endpoint for Codex CLI; returns the client's permitted model capability catalog from `config/codex/models.json` |
-| `GET /v1/usage` | Bearer Client Key | Per-client totals/daily/monthly/hourly usage (omits internal `upstream` names) |
-| `POST /v1/chat/completions` | Bearer Client Key | Google Chat Completions passthrough and fallback (`siwc-responses` returns 400) |
-| `POST /v1/responses` | Bearer Client Key | Google Responses↔Chat translation or OpenAI SIWC `/v1/responses` passthrough |
-| `POST /v1/alpha/search` | Bearer Client Key | Standalone web search via Google (`search_model` override and AI Studio fallback) |
-| `POST /v1/embeddings` | Bearer Client Key | OpenAI Embeddings via AI Platform or AI Studio (alias `/v1/embedding`) |
+| Endpoint | Type | Auth | Behavior |
+| --- | --- | --- | --- |
+| `GET /healthz` | Service | None | Local health check (verifies SQLite readability) |
+| `GET /v1/models` | OpenAI-compatible | Bearer Client Key | Lists permitted static models and active OAuth models |
+| `POST /v1/chat/completions` | OpenAI-compatible | Bearer Client Key | Google Chat Completions passthrough and fallback (`siwc-responses` returns 400) |
+| `POST /v1/responses` | OpenAI-compatible | Bearer Client Key | Google Responses↔Chat translation or OpenAI SIWC `/v1/responses` passthrough |
+| `POST /v1/embeddings` | OpenAI-compatible | Bearer Client Key | OpenAI Embeddings via AI Platform or AI Studio (alias `/v1/embedding`) |
+| `GET /v1/codex/models` | Non-standard (Codex) | Bearer Client Key | Model capability catalog for Codex / Codex CLI, filtered from `config/codex/models.json` |
+| `POST /v1/alpha/search` | Non-standard (Codex) | Bearer Client Key | Standalone web search for Codex / Codex CLI via Google (`search_model` override and AI Studio fallback) |
+| `GET /v1/usage` | Non-standard (Bridge) | Bearer Client Key | Per-client totals/daily/monthly/hourly usage (omits internal `upstream` names) |
 
 - View usage and cost breakdowns on the host:
   ```bash
